@@ -1,4 +1,4 @@
-/* global __mconsole, SavedOptions, RemoveAllOldEventListener */
+/* global __mconsole, SavedOptions */
 // eslint-disable-next-line no-unused-vars
 function incluirCalculoPrazos (BaseName, TipoDeCalculo) {
   /** inicialização do módulo */
@@ -18,8 +18,8 @@ function incluirCalculoPrazos (BaseName, TipoDeCalculo) {
       if (theadRow) {
         const th = document.createElement('th')
         th.className = 'infraTh'
-        th.textContent = (TipoDeCalculo === 'qtddias') ? 'Dias' : 'Prazo'
         theadRow.appendChild(th)
+        criarCabecalhoOrdenavel(table, th, (TipoDeCalculo === 'qtddias') ? 'Dias' : 'Prazo', TipoDeCalculo)
         mconsole.log(`Cabeçalho adicionado: ${th.textContent}`)
       }
 
@@ -30,12 +30,10 @@ function incluirCalculoPrazos (BaseName, TipoDeCalculo) {
         td.setAttribute('valign', 'top')
         td.setAttribute('align', 'center')
         td.textContent = Calcular(row, TipoDeCalculo)
+        td.dataset.seippValor = td.textContent
+        td.dataset.seippTipo = TipoDeCalculo
         row.appendChild(td)
         FormatarTabela(row, td.textContent, TipoDeCalculo)
-        RemoveAllOldEventListener(row)
-        setTimeout(() => {
-          RemoveAllOldEventListener(row)
-        }, 1000)
       })
     }
   }
@@ -43,25 +41,21 @@ function incluirCalculoPrazos (BaseName, TipoDeCalculo) {
   /** * Calcula o numero de dias com base no texto do marcador */
   function Calcular (item, TipoDeCalculo) {
     const msecPerDay = 1000 * 60 * 60 * 24
-    const marcadores = item.querySelectorAll("td > a[href*='acao=andamento_marcador_gerenciar']")
+    const marcadores = item.querySelectorAll("a[href*='acao=andamento_marcador_gerenciar']")
     for (const marcador of marcadores) {
-      let str = marcador.getAttribute('onmouseover')
-
-      str = str.substring(str.indexOf("'") + 1, str.indexOf("'", str.indexOf("'") + 1))
-      str = str.toLowerCase().replace('é', 'e')
+      const texto = textoDoMarcador(marcador)
+      if (!texto) continue
 
       const hoje = new Date() // Pega a data atual
       const hojeMsec = hoje.getTime()
 
-      if (TipoDeCalculo === 'prazo') {
-        if (str.indexOf('ate ') === 0) {
-          str = str.substr(4, 10)
-        } else {
-          continue
-        }
-      } else {
-        str = str.substr(0, 10)
-      }
+      /* Aceita "Até 10/12/2026", "ATE: 10/12/26", "até 1/2/2026 - texto" etc. */
+      const regex = TipoDeCalculo === 'prazo'
+        ? /^\s*at[eé]\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/i
+        : /^\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/
+      const match = texto.match(regex)
+      if (!match) continue
+      const str = normalizarData(match[1])
 
       if (isValidDate(str)) {
         const arrDate = str.split('/')
@@ -98,6 +92,92 @@ function incluirCalculoPrazos (BaseName, TipoDeCalculo) {
       }
     }
   }
+}
+
+/**
+ * Extrai o texto do marcador. Dependendo da versão do SEI, o texto fica no
+ * onmouseover do link, no onmouseover/title da imagem dentro dele, ou em atributos.
+ */
+function textoDoMarcador (marcador) {
+  const candidatos = [marcador, ...marcador.querySelectorAll('*')]
+  for (const el of candidatos) {
+    const onmouseover = el.getAttribute('onmouseover')
+    if (onmouseover) {
+      /* Ex.: return infraTooltipMostrar('Até 10/12/2026','Marcador X'); */
+      const match = onmouseover.match(/\(\s*(['"])([\s\S]*?)\1/)
+      if (match && match[2].trim()) return decodificarHtml(match[2])
+    }
+    for (const attr of ['title', 'aria-label', 'data-original-title', 'data-tooltip']) {
+      const valor = el.getAttribute(attr)
+      if (valor && valor.trim()) return decodificarHtml(valor)
+    }
+  }
+  return ''
+}
+
+/** Converte entidades HTML (ex.: &eacute;) e remove tags. */
+function decodificarHtml (texto) {
+  const doc = new DOMParser().parseFromString(texto, 'text/html')
+  return (doc.body.textContent || '').trim()
+}
+
+/** Converte d/m/aa ou dd/mm/aaaa em dd/mm/aaaa. */
+function normalizarData (data) {
+  let [d, m, a] = data.split('/')
+  if (a.length === 2) a = '20' + a
+  return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${a}`
+}
+
+/**
+ * Transforma o título da coluna (Prazo/Dias) em um botão com setinha que ordena a tabela.
+ * Prazo: 1º clique mostra os prazos mais apertados primeiro (menor nº de dias).
+ * Dias: 1º clique mostra os processos parados há mais tempo primeiro.
+ * Linhas sem data ficam sempre no final.
+ */
+function criarCabecalhoOrdenavel (table, th, titulo, tipo) {
+  th.classList.add('seipp-ordenavel')
+  th.dataset.seippTipo = tipo
+  th.title = tipo === 'prazo'
+    ? 'Clique para ordenar pelo prazo mais apertado'
+    : 'Clique para ordenar pelos processos parados há mais tempo'
+  th.innerHTML = '<span></span> <span class="seipp-seta">⇅</span>'
+  th.firstChild.textContent = titulo
+
+  th.addEventListener('click', function () {
+    const crescentePadrao = tipo === 'prazo'
+    const crescente = th.dataset.seippOrdem
+      ? th.dataset.seippOrdem !== 'asc'
+      : crescentePadrao
+    ordenarTabelaPorColuna(table, tipo, crescente)
+
+    /* Atualiza as setas de todas as colunas ordenáveis da tabela */
+    table.querySelectorAll('th.seipp-ordenavel').forEach(function (outro) {
+      delete outro.dataset.seippOrdem
+      outro.querySelector('.seipp-seta').textContent = '⇅'
+    })
+    th.dataset.seippOrdem = crescente ? 'asc' : 'desc'
+    th.querySelector('.seipp-seta').textContent = crescente ? '▲' : '▼'
+  })
+}
+
+function ordenarTabelaPorColuna (table, tipo, crescente) {
+  const tbody = table.querySelector('tbody')
+  if (!tbody) return
+  const linhas = Array.from(tbody.querySelectorAll(':scope > tr'))
+  const valor = function (tr) {
+    const td = tr.querySelector(`td[data-seipp-tipo="${tipo}"]`)
+    const texto = td ? td.dataset.seippValor : ''
+    return texto === '' || texto === undefined ? null : Number(texto)
+  }
+  linhas
+    .map(function (tr, i) { return { tr, v: valor(tr), i } })
+    .sort(function (a, b) {
+      if (a.v === null && b.v === null) return a.i - b.i
+      if (a.v === null) return 1 // sem data: sempre no final
+      if (b.v === null) return -1
+      return (crescente ? a.v - b.v : b.v - a.v) || a.i - b.i
+    })
+    .forEach(function (item) { tbody.appendChild(item.tr) })
 }
 
 function isValidDate (dateString) {

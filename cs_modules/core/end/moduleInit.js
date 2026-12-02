@@ -35,13 +35,16 @@ async function loadDefaultOptions (storageData) {
   return SavedOptions
 }
 
-function getLocalStorage (params = null) {
-  return new Promise((resolve, reject) => {
-    currentBrowser.storage.local.get(params, (storage) => {
-      if (currentBrowser.runtime.lastError) {
-        reject(currentBrowser.runtime.lastError)
-      }
-      resolve(storage)
-    })
-  })
+/**
+ * Lê o storage usando a API de Promises (MV3), suportada no Chrome e no Firefox.
+ * A forma com callback não é garantida no namespace `browser` do Firefox.
+ */
+async function getLocalStorage (params = null) {
+  try {
+    const storage = await currentBrowser.storage.local.get(params)
+    return storage || {}
+  } catch (e) {
+    console.error(`[${CompName}] Erro ao ler configurações: ${e.message}`)
+    return {}
+  }
 }
