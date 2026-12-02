@@ -148,3 +148,19 @@
 }
 
 /* CSS for Module: seipp-tooltip END */
+
+/* SEI++: coluna Prazo/Dias ordenável */
+th.seipp-ordenavel {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+th.seipp-ordenavel:hover {
+  text-decoration: underline;
+}
+
+th.seipp-ordenavel .seipp-seta {
+  font-size: 0.9em;
+  opacity: 0.8;
+}

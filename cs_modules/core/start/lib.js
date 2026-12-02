@@ -113,24 +113,23 @@ function isNumOnly (str) {
  * @elemOrSelectors {HTMLElement | string} elemOrSelectors Elemento ou selectors
  */
 function RemoveAllOldEventListener (elemOrSelectors) {
-  if (typeof elemOrSelectors === 'object') {
-    const elementID = elemOrSelectors instanceof jQuery
-      ? elemOrSelectors.attr('id')
-      : elemOrSelectors.getAttribute('id')
-
-    const codeToRun = `{
-      const element = document.getElementById('${elementID}')
-      element.replaceWith(element.cloneNode(true))
-    }`
-
-    execOnPage(codeToRun)
-  } else if (typeof elemOrSelectors === 'string') {
-    const codeToRun = `{
-      const element = document.querySelector('${elemOrSelectors}')
-      element.replaceWith(element.cloneNode(true))
-    }`
-    execOnPage(codeToRun)
+  /*
+   * O DOM é compartilhado entre a página e a extensão, então a clonagem pode ser
+   * feita direto daqui: cloneNode() descarta todos os listeners (addEventListener)
+   * e mantém os atributos (ex.: onclick). Antes isso era feito injetando um
+   * <script> inline, o que o Manifest V3 bloqueia (erro de Content Security Policy).
+   */
+  let elements = []
+  if (typeof elemOrSelectors === 'string') {
+    elements = Array.from(document.querySelectorAll(elemOrSelectors))
+  } else if (typeof jQuery !== 'undefined' && elemOrSelectors instanceof jQuery) {
+    elements = elemOrSelectors.toArray()
+  } else if (elemOrSelectors instanceof Element) {
+    elements = [elemOrSelectors]
   }
+  elements.forEach(function (element) {
+    if (element.isConnected) element.replaceWith(element.cloneNode(true))
+  })
 }
 
 /* Função que permite executar um código arbitrário
