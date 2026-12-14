@@ -171,7 +171,9 @@ function addScriptToPage (scriptName, codeOnLoad) {
 function EsperaCarregar (Modlog, ElemRaiz, Elem, func, TimeOut = 3000) {
   if (TimeOut <= 0) { Modlog.log('Script não executado: TIMEOUT'); return }
   setTimeout(function () {
-    const arrElements = document.querySelector(ElemRaiz).querySelectorAll(Elem)
+    const raiz = document.querySelector(ElemRaiz) || document.body // SEI 4.0.12: o container pode não existir no frame
+    if (!raiz) { EsperaCarregar(Modlog, ElemRaiz, Elem, func, TimeOut - 100); return }
+    const arrElements = raiz.querySelectorAll(Elem)
     if (arrElements.length === 0) {
       // Modlog.log(ElemRaiz + ": find -> " + Elem + " : carregando...");
       EsperaCarregar(Modlog, ElemRaiz, Elem, func, TimeOut - 100)

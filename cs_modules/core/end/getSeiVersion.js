@@ -3,14 +3,25 @@
 /** Pega a versão atual do SEI */
 // eslint-disable-next-line no-unused-vars
 function getSeiVersion (baseName) {
-  const script = document.querySelectorAll('script[src^="js/sei.js?"]')[0]
-  const versionText = document.querySelector('#spnInfraIdentificacaoSistema span.infraTituloLogoSistema').innerText
+  const script = document.querySelectorAll('script[src*="sei.js"]')[0]
+  const elVersao = document.querySelector('#spnInfraIdentificacaoSistema span.infraTituloLogoSistema') ||
+    document.querySelector('.infraTituloLogoSistema') ||
+    document.querySelector('#spnInfraIdentificacaoSistema') ||
+    document.querySelector('#divInfraBarraSistema span.infraTituloLogoSistema')
+  const versionText = elVersao ? elVersao.textContent.trim() : ''
   if (!script && !versionText) {
     return '0.0.0.0'
   }
-  const version = script
-    ? script.getAttribute('src').match(/(?<=\?)([^=-]+)/g)[0]
-    : versionText
+  const doTexto = versionText.match(/\d+(?:\.\d+)+/)
+  let version
+  if (doTexto) {
+    version = doTexto[0]
+  } else if (script) {
+    const doSrc = script.getAttribute('src').match(/(?<=\?)([^=-]+)/g)
+    version = doSrc ? doSrc[0] : '0.0.0.0'
+  } else {
+    version = '0.0.0.0'
+  }
   const fixedVersion = fixVersionNumber(version)
   return fixedVersion
 }
