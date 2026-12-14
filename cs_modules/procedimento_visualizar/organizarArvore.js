@@ -22,8 +22,6 @@ function OrganizarArvore (Modlog) {
   const LISTA_ID = 'seipp-oa-lista'
   const PREF_KEY = 'OrganizarArvorePrefs'
 
-  const EMOJI = { pdf: '📕', interno: '📄', zip: '🗜️', email: '✉️', despacho: '📝', anexo: '📎', outro: '📃' }
-
   /** Tipos documentais reconhecidos pelo começo do título (sem acento, minúsculo).
    *  A ordem importa: expressões de duas palavras vêm antes das de uma. */
   const TIPOS_CONHECIDOS = [
@@ -471,6 +469,40 @@ function OrganizarArvore (Modlog) {
     return state.modo !== 'padrao' || state.q.trim() !== '' || filtroAtivo
   }
 
+  /** Nó original da árvore para este documento (fonte do ícone e do clique). */
+  function noOriginal (id) {
+    return document.getElementById('anchor' + id) ||
+      document.querySelector('a.infraArvoreNo[href*="id_documento=' + id + '"]')
+  }
+
+  /** Clona o ícone que o próprio SEI usa na árvore. */
+  function iconeOriginal (doc) {
+    const no = noOriginal(doc.id)
+    const candidatos = []
+    if (no) {
+      const dentro = no.querySelector('img')
+      if (dentro) candidatos.push(dentro)
+      if (no.tagName === 'IMG') candidatos.push(no)
+    }
+    const porId = document.getElementById('icon' + doc.id)
+    if (porId) candidatos.push(porId)
+    if (!candidatos.length) return null
+    const clone = candidatos[0].cloneNode(true)
+    clone.removeAttribute('id')
+    clone.className = 'seipp-oa-icone'
+    return clone
+  }
+
+  /** Abre o documento pelo mecanismo do SEI (mesmo handler da árvore nativa). */
+  function abrirNoSei (doc) {
+    const no = noOriginal(doc.id)
+    if (no) {
+      no.click()
+      return true
+    }
+    return false
+  }
+
   function montarLinha (doc) {
     const linha = document.createElement('div')
     linha.className = 'seipp-oa-item'
@@ -480,6 +512,12 @@ function OrganizarArvore (Modlog) {
     link.target = doc.target
     link.className = 'seipp-oa-titulo'
     link.textContent = doc.titulo
+    link.addEventListener('click', function (ev) {
+      if (abrirNoSei(doc)) ev.preventDefault()
+    })
+
+    const icone = iconeOriginal(doc)
+    if (icone) linha.appendChild(icone)
     link.title = doc.titulo + '\n' + (doc.unidade || '—') + ' · doc ' + doc.id +
       (doc.assinado ? ' · assinado' : '')
 
@@ -495,7 +533,7 @@ function OrganizarArvore (Modlog) {
 
     const meta = document.createElement('span')
     meta.className = 'seipp-oa-meta'
-    meta.textContent = (EMOJI[doc.tipoArq] || '📃') + (doc.assinado ? '✓' : '') + ' ' + doc.id
+    meta.textContent = (doc.assinado ? '✓ ' : '') + doc.id
     meta.title = doc.tipoDoc + (doc.assinado ? ' · assinado' : '')
 
     linha.appendChild(corpo)

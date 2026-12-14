@@ -449,6 +449,18 @@ p.seipp-atribuido-para.seipp-atribuido-para-mais {
   flex-direction: column;
 }
 
+#seipp-oa-lista .seipp-oa-icone {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  object-fit: contain;
+}
+
+#seipp-oa-lista .seipp-oa-pino + .seipp-oa-icone {
+  margin-left: 2px;
+}
+
 #seipp-oa-lista .seipp-oa-titulo {
   color: #0b4f85;
   text-decoration: none;
