@@ -314,3 +314,170 @@ p.seipp-atribuido-para.seipp-atribuido-para-mais {
 }
 
 /* CSS for Module: Processos Relacionados END*/
+
+/* CSS for Module: OrganizarArvore */
+
+#seipp-oa-barra,
+#seipp-oa-barra * {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.25;
+}
+
+#seipp-oa-barra {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  margin: 0;
+  width: 100%;
+  background: #eef2f5;
+  border-bottom: 1px solid #c3ccd3;
+  font-size: 11px;
+  color: #22313a;
+}
+
+#seipp-oa-barra .seipp-oa-linha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+}
+
+#seipp-oa-barra #seipp-oa-busca {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  padding: 1px 4px;
+  border: 1px solid #adbcc6;
+  border-radius: 3px;
+  background: #fff;
+  color: #22313a;
+  font-size: 11px;
+  margin: 0;
+}
+
+#seipp-oa-barra #seipp-oa-reset {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #adbcc6;
+  border-radius: 3px;
+  background: #fff;
+  color: #37474f;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#seipp-oa-barra #seipp-oa-reset:hover {
+  background: #e3f2fd;
+  border-color: #64b5f6;
+}
+
+#seipp-oa-barra #seipp-oa-modo,
+#seipp-oa-barra #seipp-oa-filtro {
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 1px 2px;
+  border: 1px solid #adbcc6;
+  border-radius: 3px;
+  background: #fff;
+  color: #22313a;
+  font-size: 11px;
+  margin: 0;
+}
+
+#seipp-oa-barra .seipp-oa-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10px;
+  color: #4a5b66;
+}
+
+#seipp-oa-barra .seipp-oa-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0b5f9e;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 10px;
+  height: auto;
+  width: auto;
+}
+
+#seipp-oa-lista {
+  padding: 4px 5px 20px 5px;
+  margin: 0;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  color: #22313a;
+}
+
+#seipp-oa-lista .seipp-oa-grupo {
+  margin: 6px 0 2px 0;
+  padding: 3px 5px;
+  background: #e8edf1;
+  border-radius: 3px;
+  font-weight: bold;
+  font-size: 10px;
+  color: #33454f;
+}
+
+#seipp-oa-lista .seipp-oa-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 2px 0;
+  border-bottom: 1px dotted #e3e8ec;
+}
+
+#seipp-oa-lista .seipp-oa-pino:hover,
+#seipp-oa-lista .seipp-oa-corpo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#seipp-oa-lista .seipp-oa-titulo {
+  color: #0b4f85;
+  text-decoration: none;
+  word-break: break-word;
+  font-size: 11px;
+}
+
+#seipp-oa-lista .seipp-oa-titulo:hover {
+  text-decoration: underline;
+}
+
+#seipp-oa-lista .seipp-oa-sub {
+  color: #7b8a94;
+  font-size: 9px;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+#seipp-oa-lista .seipp-oa-meta {
+  flex: 0 0 auto;
+  color: #7b8a94;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+#seipp-oa-lista .seipp-oa-vazio {
+  padding: 8px 4px;
+  color: #7b8a94;
+  font-style: italic;
+}
+
+/* CSS for Module: OrganizarArvore END*/

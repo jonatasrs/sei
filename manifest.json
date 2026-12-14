@@ -152,7 +152,8 @@
         "cs_modules/procedimento_visualizar/documentoModelo.js",
         "cs_modules/procedimento_visualizar/ajustarElementosNativos.js",
         "cs_modules/procedimento_visualizar/consultarAtribuicao.js",
-        "cs_modules/procedimento_visualizar/index.js"
+        "cs_modules/procedimento_visualizar/index.js",
+        "cs_modules/procedimento_visualizar/organizarArvore.js"
       ]
     },
     {

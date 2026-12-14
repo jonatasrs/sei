@@ -15,6 +15,7 @@ const DefaultOptions = {
     'copiarlinkinterno',
     'retirarsobrestamentoreabrirembloco',
     'mostraranotacao',
+    'organizararvore',
     'atalhopublicacoeseletronicas',
     'incluirdocaoarrastar',
     'move_link_menu',
