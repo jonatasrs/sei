@@ -293,8 +293,8 @@ function OrganizarArvore (Modlog) {
       type: 'button',
       id: 'seipp-oa-pastas',
       class: 'seipp-oa-link',
-      title: 'Carrega as pastas que o SEI ainda n\u00e3o abriu'
-    }, 'carregar pastas'))
+      title: 'Alguma pasta n\u00e3o abriu sozinha \u2014 tenta de novo'
+    }, 'recarregar'))
 
     barra.appendChild(linhaBusca)
     barra.appendChild(selecaoModo)
@@ -620,13 +620,69 @@ function OrganizarArvore (Modlog) {
 
   /* ------------------------------------------------------------------- boot */
 
+  /** Controle "Expandir todos" da própria árvore do SEI, quando existir. */
+  function controleExpandirTodas () {
+    const alvos = document.querySelectorAll('a, img, input, button, span')
+    for (let i = 0; i < alvos.length; i++) {
+      const el = alvos[i]
+      const assinatura = [
+        el.id, el.getAttribute('title'), el.getAttribute('alt'),
+        el.getAttribute('onclick'), (el.textContent || '').slice(0, 40)
+      ].join(' ')
+      if (/expandir\s*tod|expandirtodos/i.test(assinatura)) return el
+    }
+    return null
+  }
+
+  /** Espera a árvore parar de crescer (pastas vindo do servidor). */
+  async function esperarArvoreEstavel (limiteMs) {
+    const fim = Date.now() + (limiteMs || 20000)
+    let anterior = -1
+    let estavel = 0
+    while (Date.now() < fim) {
+      const total = document.querySelectorAll('a.infraArvoreNo').length
+      const pendentes = pastasPendentes().length
+      if (pendentes === 0 && total === anterior) {
+        estavel += 1
+        if (estavel >= 3) return true
+      } else {
+        estavel = 0
+      }
+      anterior = total
+      const conta = document.getElementById('seipp-oa-conta')
+      if (conta && state.carregando) conta.textContent = 'abrindo a árvore\u2026 ' + total + ' documentos'
+      await dormir(250)
+    }
+    return false
+  }
+
+  /** Expande a árvore do SEI antes de montar a lista (sem botão manual). */
+  async function carregarArvoreCompleta () {
+    if (state.carregando) return
+    const controle = controleExpandirTodas()
+    if (!controle) {
+      // sem "expandir todos" nesta versão do SEI: abre pasta por pasta
+      await carregarPastas()
+      return
+    }
+    state.carregando = true
+    controle.click()
+    await esperarArvoreEstavel(25000)
+    state.carregando = false
+    state.aviso = ''
+    render()
+  }
+
   function iniciar () {
+    // Frame sem árvore (documento pai): nada a fazer, sem ruído no console.
+    if (!coletar().length) return
     Modlog.log('[OA] iniciar: docs=' + coletar().length + ' frame=' + location.search.slice(0, 60))
     state.processo = idProcesso()
     state.numero = numeroProcesso()
     lerPrefs(function () {
       criarBarra()
       render()
+      carregarArvoreCompleta()
       let agendado = null
       const observador = new MutationObserver(function () {
         clearTimeout(agendado)
