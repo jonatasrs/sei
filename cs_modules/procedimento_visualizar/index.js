@@ -1,7 +1,7 @@
 /* global ModuleInit, seiVersionCompare, EsperaCarregar, AjustarElementosNativos,
    ConsultarInteressado, consultarAtribuicao, copiarNumeroProcessoDocumento,
    copiarLinkInterno, documentoModelo, MostrarAnotacao, dropzone, AbrirDocumentoNovaAba,
-   AlterarTitulo, pontoControleCores
+   AlterarTitulo, pontoControleCores, OrganizarArvore
 */
 const BaseName = 'procedimento_visualizar'
 
@@ -54,6 +54,9 @@ ModuleInit(BaseName).then((options) => {
 
   /* Adiciona a funcionalidade de abrir o documento em nova aba com o ctrl pressionado */
   AbrirDocumentoNovaAba(BaseName)
+
+  /* Filtro, ordenação e ordem própria dos documentos da árvore */
+  if (options.CheckTypes.includes('organizararvore')) OrganizarArvore(BaseName)
 
   options.CheckTypes.forEach(function (e) {
     switch (e) {
